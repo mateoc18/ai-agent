@@ -1,0 +1,48 @@
+# Copy this file to profile.yaml and fill in your details.
+# profile.yaml is in .gitignore, so your personal info never goes to GitHub.
+
+first_name: Your
+last_name: Name
+email: you@example.com
+phone: "555-555-5555"
+school: Your University
+major: Computer Science
+graduation: May 2028
+linkedin: https://www.linkedin.com/in/your-profile
+github: https://github.com/your-username
+website: ""
+
+# Path to your resume PDF (keep it inside this folder, e.g. resume.pdf)
+resume: resume.pdf
+
+# Words that make an internship a good fit. Higher weight = more important.
+# A match in the job title counts 3x more than a match in the description.
+keywords:
+  python: 3
+  software: 2
+  backend: 2
+  data: 2
+  machine learning: 2
+  security: 2
+  cybersecurity: 3
+  sql: 1
+  linux: 1
+  javascript: 1
+
+# Postings containing any of these are skipped entirely.
+exclude:
+  - phd
+  - mba
+  - senior
+  - staff
+
+# Locations you'd accept. A posting matching one of these gets a bonus.
+# Leave empty to not care about location.
+locations:
+  - remote
+  - virginia
+  - new york
+  - washington
+
+# Only show internships with at least this score in `list`.
+min_score: 3

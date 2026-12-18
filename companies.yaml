@@ -1,0 +1,23 @@
+# Companies to search. Each one uses Greenhouse or Lever for its careers page.
+#
+# How to find a company's board name:
+#   Greenhouse: the careers link looks like  job-boards.greenhouse.io/<board>  or  boards.greenhouse.io/<board>
+#   Lever:      the careers link looks like  jobs.lever.co/<board>
+#
+# Add as many as you like.
+
+greenhouse:
+  - stripe
+  - airbnb
+  - robinhood
+  - discord
+  - figma
+  - databricks
+  - cloudflare
+  - datadog
+  - roblox
+  - coinbase
+
+lever:
+  - palantir
+  - zoox

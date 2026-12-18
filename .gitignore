@@ -1,0 +1,11 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Your personal info and generated files - never pushed to GitHub
+profile.yaml
+data/
+output/
+*.pdf
+*.docx

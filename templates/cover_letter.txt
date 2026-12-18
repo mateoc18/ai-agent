@@ -1,0 +1,11 @@
+Dear $company Hiring Team,
+
+I am writing to apply for the $title position. I am a $major student at $school, graduating in $graduation, and I am excited about the chance to contribute to $company.
+
+$skills_sentence I enjoy turning ideas into working software, learning new tools quickly, and collaborating with teammates to ship things that matter.
+
+I would welcome the opportunity to bring that energy to $company this summer. Thank you for your time and consideration. My resume is attached, and you can see more of my work at $github.
+
+Sincerely,
+$first_name $last_name
+$email | $phone

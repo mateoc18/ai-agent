@@ -1,0 +1,50 @@
+"""Fill in templates/cover_letter.txt for a specific internship.
+
+Edit the template to sound like you. Available placeholders:
+  $company $title $location $first_name $last_name $email $phone
+  $school $major $graduation $linkedin $github $website $skills_sentence
+"""
+
+import re
+from string import Template
+
+from .config import OUTPUT_DIR, ROOT
+
+TEMPLATE_PATH = ROOT / "templates" / "cover_letter.txt"
+
+
+def _pretty_company(board: str) -> str:
+    return board.replace("-", " ").title()
+
+
+def _skills_sentence(matched: list[str]) -> str:
+    if not matched:
+        return "This role lines up well with the coursework and projects I have been focusing on."
+    skills = matched[:4]
+    if len(skills) == 1:
+        listed = skills[0]
+    else:
+        listed = ", ".join(skills[:-1]) + " and " + skills[-1]
+    return f"The role's focus on {listed} matches what I have been building and studying."
+
+
+def draft(job, profile: dict) -> str:
+    matched = [m.strip() for m in (job["matched"] or "").split(",") if m.strip()]
+    values = {k: str(v) for k, v in profile.items() if isinstance(v, (str, int, float))}
+    values.update(
+        company=_pretty_company(job["company"]),
+        title=job["title"],
+        location=job["location"] or "",
+        skills_sentence=_skills_sentence(matched),
+    )
+    template = Template(TEMPLATE_PATH.read_text(encoding="utf-8"))
+    return template.safe_substitute(values)
+
+
+def save(job, text: str):
+    folder = OUTPUT_DIR / "cover_letters"
+    folder.mkdir(parents=True, exist_ok=True)
+    safe = re.sub(r"[^A-Za-z0-9]+", "-", f"{job['num']}-{job['company']}-{job['title']}").strip("-")
+    path = folder / f"{safe[:80]}.txt"
+    path.write_text(text, encoding="utf-8")
+    return path
