@@ -91,9 +91,12 @@ def cmd_draft(args):
     conn = tracker.connect()
     job = tracker.get(conn, args.num)
     path = cover_letter.save(job, cover_letter.draft(job, profile))
+    pdf = cover_letter.save_pdf(path, profile)
     if job["status"] == "new":
         tracker.set_status(conn, args.num, "drafted")
-    print(f"Cover letter saved to {path}\nRead it over and edit it before you use it.")
+    print(f"Cover letter saved to {path}\n"
+          f"PDF version:          {pdf}\n"
+          "Edit the .txt if you like - `apply` uses your edited version and remakes the PDF from it.")
 
 
 def cmd_apply(args):
@@ -102,8 +105,14 @@ def cmd_apply(args):
     profile = load_profile()
     conn = tracker.connect()
     job = tracker.get(conn, args.num)
-    letter_path = cover_letter.save(job, cover_letter.draft(job, profile))
-    submitted = open_application(job, profile, letter_path)
+    # Keep a letter you already drafted (and maybe edited); only write a new one if there's none.
+    letter_path = cover_letter.path_for(job)
+    if letter_path.exists():
+        print(f"Using your existing cover letter: {letter_path}")
+    else:
+        cover_letter.save(job, cover_letter.draft(job, profile))
+    letter_pdf = cover_letter.save_pdf(letter_path, profile)
+    submitted = open_application(job, profile, letter_path, letter_pdf)
     if submitted:
         tracker.set_status(conn, args.num, "applied")
         print(f"Marked #{args.num} as applied.")

@@ -49,10 +49,22 @@ def draft(job, profile: dict) -> str:
     return template.safe_substitute(values)
 
 
-def save(job, text: str):
+def path_for(job):
+    """Where this internship's cover letter (.txt) is kept. The PDF sits next to it."""
     folder = OUTPUT_DIR / "cover_letters"
     folder.mkdir(parents=True, exist_ok=True)
     safe = re.sub(r"[^A-Za-z0-9]+", "-", f"{job['num']}-{job['company']}-{job['title']}").strip("-")
-    path = folder / f"{safe[:80]}.txt"
+    return folder / f"{safe[:80]}.txt"
+
+
+def save(job, text: str):
+    path = path_for(job)
     path.write_text(text, encoding="utf-8")
     return path
+
+
+def save_pdf(txt_path, profile: dict):
+    """Make the PDF version of a saved letter, so edits to the .txt carry over."""
+    from .letter_pdf import build  # imported here so other commands don't need Playwright
+
+    return build(txt_path.read_text(encoding="utf-8"), profile, txt_path.with_suffix(".pdf"))

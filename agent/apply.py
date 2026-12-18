@@ -71,15 +71,18 @@ def _fill_lever(page, p: dict, resume: Path | None, letter: Path, filled: list[s
     _fill(page, ["textarea[name=comments]"], letter.read_text(encoding="utf-8"), filled, "cover letter")
 
 
-def open_application(job, profile: dict, letter_path: Path) -> bool:
-    """Open the form, pre-fill it, wait for you to close the window. Returns True if submitted."""
+def open_application(job, profile: dict, letter_path: Path, letter_pdf: Path | None = None) -> bool:
+    """Open the form, pre-fill it, wait for you to close the window. Returns True if submitted.
+
+    Greenhouse gets the PDF cover letter as an upload; Lever gets the text pasted in.
+    """
     resume = (ROOT / profile["resume"]) if profile.get("resume") else None
     if resume and not resume.exists():
         print(f"Note: resume not found at {resume} - it won't be attached.")
         resume = None
 
     print(f"\nOpening #{job['num']}: {job['title']} @ {job['company']}")
-    print(f"Cover letter: {letter_path}")
+    print(f"Cover letter: {letter_pdf or letter_path}")
 
     seen_urls: list[str] = []
     with sync_playwright() as pw:
@@ -91,7 +94,7 @@ def open_application(job, profile: dict, letter_path: Path) -> bool:
 
         filled: list[str] = []
         if job["source"] == "greenhouse":
-            _fill_greenhouse(page, profile, resume, letter_path, filled)
+            _fill_greenhouse(page, profile, resume, letter_pdf or letter_path, filled)
         elif job["source"] == "lever":
             _fill_lever(page, profile, resume, letter_path, filled)
 
