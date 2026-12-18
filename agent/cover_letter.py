@@ -17,7 +17,15 @@ def _pretty_company(board: str) -> str:
     return board.replace("-", " ").title()
 
 
+# Keywords that read badly as "a focus on ..." are left out of the sentence.
+_SKIP = {"engineer", "intern", "internship"}
+# How keywords are written in the letter (anything not listed stays as is).
+_DISPLAY = {"ai": "AI", "aws": "AWS", "sql": "SQL", "ctf": "CTF", "java": "Java",
+            "python": "Python", "linux": "Linux"}
+
+
 def _skills_sentence(matched: list[str]) -> str:
+    matched = [_DISPLAY.get(m.lower(), m) for m in matched if m.lower() not in _SKIP]
     if not matched:
         return "This role lines up well with the coursework and projects I have been focusing on."
     skills = matched[:4]

@@ -1,10 +1,10 @@
 Dear $company Hiring Team,
 
-I am writing to apply for the $title position. I am a $major student at $school, graduating in $graduation, and I am excited about the chance to contribute to $company.
+I am writing to apply for the $title position. I am a $major student at $school with a minor in National Security, graduating in $graduation, and I am excited about the chance to contribute to $company.
 
-$skills_sentence I enjoy turning ideas into working software, learning new tools quickly, and collaborating with teammates to ship things that matter.
+$skills_sentence Outside of class, I compete in cybersecurity: my National Cyber League team placed 141st of 3,034 teams (top 5%), and with CyberVT I practice on TryHackMe labs and OverTheWire wargames. I also built a Python tool that finds internship postings through company job-board APIs, ranks them against my interests, and pre-fills applications with Playwright, which taught me to turn a real problem into working, maintainable software.
 
-I would welcome the opportunity to bring that energy to $company this summer. Thank you for your time and consideration. My resume is attached, and you can see more of my work at $github.
+I learn new tools quickly, and I enjoy work where security, software and data meet. I would welcome the opportunity to bring that drive to $company as an intern. Thank you for your time and consideration. My resume is attached, and you can see more of my work at $github.
 
 Sincerely,
 $first_name $last_name
