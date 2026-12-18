@@ -32,6 +32,19 @@ Then:
 .\.venv\Scripts\python.exe -m agent status 12 interview
 ```
 
+### Automatic daily search
+
+A Windows scheduled task named **Internship Agent - Daily Search** runs
+`scripts/daily_find.py` every day at 9:00am (or as soon as the PC is on after that).
+It runs with no window and writes what it found to `data/find.log`.
+Run `list` to see new matches.
+
+```powershell
+Start-ScheduledTask -TaskName 'Internship Agent - Daily Search'        # run it now
+Disable-ScheduledTask -TaskName 'Internship Agent - Daily Search'      # pause it
+Unregister-ScheduledTask -TaskName 'Internship Agent - Daily Search'   # remove it
+```
+
 Other commands:
 
 - `draft 12`: write a cover letter to `output/cover_letters/` without opening the form.
