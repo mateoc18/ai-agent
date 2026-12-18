@@ -36,13 +36,16 @@ exclude:
   - senior
   - staff
 
-# Locations you'd accept. A posting matching one of these gets a bonus.
+# Hide internships that are only outside the US.
+us_only: true
+
+# Preferred locations. A posting matching one of these gets location_bonus extra points.
 # Leave empty to not care about location.
 locations:
   - remote
   - virginia
   - new york
-  - washington
+location_bonus: 5
 
 # Only show internships with at least this score in `list`.
 min_score: 3

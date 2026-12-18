@@ -22,10 +22,11 @@ def _load_yaml(name: str) -> dict:
 
 def load_profile() -> dict:
     profile = _load_yaml("profile.yaml")
-    profile.setdefault("keywords", {})
-    profile.setdefault("exclude", [])
-    profile.setdefault("locations", [])
-    profile.setdefault("min_score", 0)
+    # `or` also covers a key that's present but left empty in the YAML.
+    profile["keywords"] = profile.get("keywords") or {}
+    profile["exclude"] = profile.get("exclude") or []
+    profile["locations"] = profile.get("locations") or []
+    profile["min_score"] = profile.get("min_score") or 0
     return profile
 
 
