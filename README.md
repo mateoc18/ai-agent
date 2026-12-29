@@ -50,7 +50,7 @@ Unregister-ScheduledTask -TaskName 'Internship Agent - Daily Search'   # remove 
 Other commands:
 
 - `draft 12`: write a cover letter to `output/cover_letters/` without opening the form.
-- `list --all`: include low scores, skipped and rejected.
+- `list --all`: include low scores, skipped, rejected, and ones that don't fit you, with the reason.
 - `add URL --company X --title "..." [--description "..."]`: track a listing from
   LinkedIn, Indeed or Handshake. Those sites block bots, so the agent only tracks
   them; `apply` opens the link and you apply there yourself.
@@ -62,6 +62,7 @@ Other commands:
 | --- | --- |
 | `agent/sources.py` | Pulls postings from the public Greenhouse and Lever job-board APIs and keeps only internships |
 | `agent/scoring.py` | Scores each posting with your keywords (title matches count 3x) plus a location bonus |
+| `agent/eligibility.py` | Hides internships that want a different graduation date or degree than the ones in `profile.yaml` |
 | `agent/tracker.py` | Saves everything and its status in `data/jobs.db` |
 | `agent/cover_letter.py` | Fills in `templates/cover_letter.txt` |
 | `agent/apply.py` | Opens the form in Chromium, fills in the standard fields, and waits for you |

@@ -8,6 +8,8 @@ phone: "555-555-5555"
 school: Your University
 major: Computer Science
 graduation: May 2028
+# The degree you're working on. With bachelor, internships only for graduate students are hidden.
+degree: bachelor
 linkedin: https://www.linkedin.com/in/your-profile
 github: https://github.com/your-username
 website: ""

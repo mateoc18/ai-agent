@@ -15,6 +15,7 @@ import textwrap
 
 from . import cover_letter, tracker
 from .config import load_companies, load_profile
+from .eligibility import problems
 from .scoring import score_job
 from .sources import Job, fetch_all
 
@@ -24,13 +25,15 @@ def cmd_find(args):
     print("Searching company job boards...")
     jobs = fetch_all(load_companies())
     conn = tracker.connect()
-    new = 0
+    new = fits = 0
     for job in jobs:
         score, matched = score_job(job.title, job.description, job.location, profile)
         if tracker.upsert(conn, job, score, matched):
             new += 1
+            if score >= profile["min_score"] and not problems(job.title, job.description, profile):
+                fits += 1
     conn.commit()
-    print(f"\nFound {len(jobs)} internship(s), {new} new. Run `python -m agent list` to see the best matches.")
+    print(f"\nFound {len(jobs)} internship(s), {new} new ({fits} that fit you). Run `python -m agent list` to see the best matches.")
 
 
 def cmd_list(args):
@@ -41,25 +44,40 @@ def cmd_list(args):
     if not args.all:
         query += " WHERE score >= ? AND status NOT IN ('skipped', 'rejected')"
         params.append(profile["min_score"])
-    query += " ORDER BY score DESC, found_at DESC LIMIT ?"
-    params.append(args.limit)
+    query += " ORDER BY score DESC, found_at DESC"
     rows = conn.execute(query, params).fetchall()
-    if not rows:
+    why = {r["num"]: problems(r["title"], r["description"], profile) for r in rows}
+    hidden = 0
+    if not args.all:
+        # Keep anything you already applied to, even if it turns out not to fit.
+        shown = [r for r in rows if not why[r["num"]] or r["status"] not in ("new", "drafted")]
+        hidden = len(rows) - len(shown)
+        rows = shown
+    rows = rows[:args.limit]
+    if not rows and not hidden:
         print("Nothing to show. Run `python -m agent find` first, or try `list --all`.")
         return
     print(f"{'#':>4}  {'score':>5}  {'status':<9}  {'company':<12}  {'title':<45}  location")
     for r in rows:
         print(f"{r['num']:>4}  {r['score']:>5}  {r['status']:<9}  {r['company'][:12]:<12}  "
               f"{r['title'][:45]:<45}  {(r['location'] or '')[:30]}")
+        if why[r["num"]]:
+            print(f"{'':>13}! {'; '.join(why[r['num']])}")
+    if hidden:
+        print(f"\n{hidden} more hidden: they want a different graduation date or degree. "
+              "See them with `list --all --limit 200`.")
 
 
 def cmd_show(args):
+    profile = load_profile()
     conn = tracker.connect()
     r = tracker.get(conn, args.num)
     print(f"#{r['num']}  {r['title']}  @ {r['company']}")
     print(f"Location: {r['location']}")
     print(f"Score:    {r['score']}  (matched: {r['matched'] or 'nothing'})")
     print(f"Status:   {r['status']}  {r['notes']}")
+    why = problems(r["title"], r["description"], profile)
+    print(f"Fit:      {'NOT A FIT - ' + '; '.join(why) if why else 'no graduation or degree problem found'}")
     print(f"Posting:  {r['url']}")
     print(f"Apply:    {r['apply_url']}\n")
     print(textwrap.shorten(r["description"] or "", 1500, placeholder=" ..."))
@@ -105,6 +123,11 @@ def cmd_apply(args):
     profile = load_profile()
     conn = tracker.connect()
     job = tracker.get(conn, args.num)
+    why = problems(job["title"], job["description"], profile)
+    if why:
+        print(f"#{args.num} {job['title']} @ {job['company']} may not be open to you: {'; '.join(why)}")
+        if input("Apply anyway? [y/N] ").strip().lower() not in ("y", "yes"):
+            return
     # Keep a letter you already drafted (and maybe edited); only write a new one if there's none.
     letter_path = cover_letter.path_for(job)
     if letter_path.exists():
@@ -133,7 +156,7 @@ def main():
     sub.add_parser("find", help="search company job boards").set_defaults(func=cmd_find)
 
     s = sub.add_parser("list", help="show best-matching internships")
-    s.add_argument("--all", action="store_true", help="include low scores, skipped and rejected")
+    s.add_argument("--all", action="store_true", help="include low scores, skipped, rejected and ones that don't fit you")
     s.add_argument("--limit", type=int, default=40)
     s.set_defaults(func=cmd_list)
 
