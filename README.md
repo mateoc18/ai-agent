@@ -56,6 +56,19 @@ Other commands:
   them; `apply` opens the link and you apply there yourself.
 - `status 12 skipped`: hide one you're not interested in.
 
+## Application tracker spreadsheet
+
+`Application Tracker.xlsx` lists every application, including ones made outside the agent.
+Edit it in Excel, or from the command line while it's closed:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\tracker_sheet.py add --company Acme --role "Security Intern"
+.\.venv\Scripts\python.exe scripts\tracker_sheet.py update Acme --status Interview
+.\.venv\Scripts\python.exe scripts\tracker_sheet.py list
+```
+
+The spreadsheet stays on your PC; it's never pushed to GitHub.
+
 ## How it works
 
 | File | What it does |
