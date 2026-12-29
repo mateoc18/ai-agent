@@ -35,12 +35,14 @@ Then:
 ### Automatic daily search
 
 A Windows scheduled task named **Internship Agent - Daily Search** runs
-`scripts/daily_find.py` every day at 9:00am (or as soon as the PC is on after that).
-It runs with no window and writes what it found to `data/find.log`.
+`scripts/daily_find.py` at 9:00am and every hour after that. The first start after 9:00am
+does the day's search and the rest do nothing, so if the PC is asleep at 9 the search
+runs within about an hour of it waking up. It runs with no window and writes what it
+found to `data/find.log`. To search again the same day, use `find`.
 Run `list` to see new matches.
 
 ```powershell
-Start-ScheduledTask -TaskName 'Internship Agent - Daily Search'        # run it now
+Start-ScheduledTask -TaskName 'Internship Agent - Daily Search'        # start today's search now
 Disable-ScheduledTask -TaskName 'Internship Agent - Daily Search'      # pause it
 Unregister-ScheduledTask -TaskName 'Internship Agent - Daily Search'   # remove it
 ```
